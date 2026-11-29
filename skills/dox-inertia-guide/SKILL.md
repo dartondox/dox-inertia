@@ -11,7 +11,7 @@ Use the Inertia 3 client (`@inertiajs/react`, `@inertiajs/vue3` or `@inertiajs/s
 
 ## Install and set up
 
-Fast way: `dox add inertia`. It adds the package, the config, the provider and the root view (steps 1 to 4 below). It never overwrites a file. Vite, the client and the middleware are still yours to set up.
+Fast way: `dox add inertia`. It adds the package, the config, the provider and the root view (steps 1 to 4 below). It never overwrites a file. Vite, the client and the middleware are still yours to set up. For SSR, run `dox inertia:install --ssr` (see recipe 10).
 
 1. Add the package: `dart pub add dox_inertia`.
 
@@ -35,13 +35,14 @@ Fast way: `dox add inertia`. It adds the package, the config, the provider and t
 3. Config `lib/config/inertia.dart`:
 
 ```dart
-import 'package:dox_core/dox_core.dart';
 import 'package:dox_inertia/dox_inertia.dart';
+import 'app.dart';
+import 'env.dart';
 
 InertiaConfig inertiaConfig = InertiaConfig(
   entryPoints: <String>['resources/js/app.jsx'],
   // dev: the Vite dev server. Else null, so Dox reads the build manifest.
-  devServerUrl: <String>['development', 'local'].contains(Env.get<String>('APP_ENV'))
+  devServerUrl: (appConfig.isDevelopment || env.appEnv == 'local')
       ? 'http://localhost:5173'
       : null,
   reactRefresh: true,
@@ -254,9 +255,18 @@ Use a fixed path. Never use a value from the request.
 
 ### 10. Server side rendering (SSR)
 
-1. Write `resources/js/ssr.jsx` with `createServer` from `@inertiajs/react/server` (set `host: '127.0.0.1'`). Hydrate in `app.jsx` with `hydrateRoot` when `el.hasAttribute('data-server-rendered')`.
-2. Build and run Node yourself: `vite build`, `vite build --ssr resources/js/ssr.jsx --outDir bootstrap/ssr`, `node bootstrap/ssr/ssr.js`. Dox does not start it.
-3. Turn on in config:
+1. Run `dox inertia:install --ssr`. It writes `resources/js/ssr.jsx` (`ssr.tsx` when the app has `app.tsx`) and adds a `build:ssr` script to `package.json`. It is for React only and needs `@inertiajs/react` 3.1.0 or newer. For Vue or Svelte it writes no SSR file, so write the entry file yourself.
+2. Hydrate in `app.jsx` with `hydrateRoot` when `el.hasAttribute('data-server-rendered')`.
+3. Build, then start the SSR server:
+
+```bash
+bun run build:ssr        # or: npm run build:ssr
+dox inertia:start-ssr    # Bun. Add --node to use Node.
+```
+
+`inertia:start-ssr` runs `bootstrap/ssr/ssr.js` (or `ssr.mjs`) in the foreground. It exits with code 1 if the file is not built.
+
+4. Turn on in config:
 
 ```dart
 InertiaConfig(
