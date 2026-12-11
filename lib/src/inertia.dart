@@ -28,6 +28,14 @@ Future<DoxResponse> inertia(
   String component, [
   Map<String, dynamic> props = const <String, dynamic>{},
 ]) async {
+  InertiaRenderListener? listener = Inertia.renderListener;
+  if (listener != null) {
+    try {
+      listener(component, props.keys.toList());
+    } catch (_) {
+      // a listener never fails the page
+    }
+  }
   String url = req.uri.hasQuery
       ? '${req.uri.path}?${req.uri.query}'
       : req.uri.path;
@@ -304,8 +312,21 @@ Object? _toJson(Object? value) {
   return (value as dynamic).toJson();
 }
 
+/// a function that gets each page of [inertia], see
+/// [Inertia.renderListener]
+typedef InertiaRenderListener = void Function(
+  String component,
+  List<String> props,
+);
+
 /// Inertia settings and helpers.
 class Inertia {
+  /// Called at the start of each [inertia] call, with the component and
+  /// the names of the props that the controller gave (not the shared
+  /// ones), eg. for a debug tool. An error in it is dropped. Null by
+  /// default: then the cost is one null check.
+  static InertiaRenderListener? renderListener;
+
   static InertiaConfig _config = const InertiaConfig();
   static String? _version;
   static bool _versionRead = false;
