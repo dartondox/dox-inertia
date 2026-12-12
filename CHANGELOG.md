@@ -1,3 +1,7 @@
+## Unreleased
+
+- New: `Inertia.renderListener`, a function that gets the component and the prop names of each `inertia()` call. Null by default: then the cost is one null check.
+
 ## 3.2.4
 
 - Faster: SSR sends the page to the SSR server through the native client of [dox_http_client](https://pub.dev/packages/dox_http_client).

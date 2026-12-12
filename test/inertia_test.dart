@@ -361,6 +361,24 @@ void main() {
     await dir.delete(recursive: true);
   });
 
+  group('renderListener', () {
+    tearDown(() => Inertia.renderListener = null);
+
+    test('gets the component and the prop names', () async {
+      List<String> seen = <String>[];
+      Inertia.renderListener = (String component, List<String> props) =>
+          seen.add('$component $props');
+      await client.get('/users', headers: inertiaHeaders);
+      expect(seen.single, startsWith('Users/Index [title, users, count'));
+    });
+
+    test('a throwing listener does not fail the page', () async {
+      Inertia.renderListener = (String c, List<String> p) =>
+          throw StateError('x');
+      (await client.get('/users', headers: inertiaHeaders)).expectStatus(200);
+    });
+  });
+
   group('first visit', () {
     test('gives HTML with the page in a script tag (Inertia v3)', () async {
       TestResponse res = await client.get('/users?page=2');
