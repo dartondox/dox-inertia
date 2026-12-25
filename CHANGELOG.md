@@ -1,3 +1,7 @@
+## Unreleased
+
+- Changed: the package accepts `dox_http_client` 0.1.0.
+
 ## 3.2.5
 
 - New: `Inertia.renderListener`, a function that gets the component and the prop names of each `inertia()` call. Null by default: then the cost is one null check.
