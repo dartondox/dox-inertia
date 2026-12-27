@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:collection';
-import 'dart:convert';
 import 'dart:io';
 
+import 'package:dox_convert/dox_convert.dart';
 import 'package:dox_core/dox_core.dart';
 
 import 'file_cache.dart';

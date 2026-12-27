@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
+import 'package:dox_convert/dox_convert.dart';
 import 'package:dox_http_client/http.dart';
 import 'package:http/http.dart' as http;
 
