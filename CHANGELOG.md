@@ -1,4 +1,4 @@
-## Unreleased
+## 3.3.0
 
 - Changed: the package accepts `dox_http_client` 0.1.0.
 - Faster: the package now uses the JSON code of `dox_convert`, which is faster than `dart:convert`. The results and the errors do not change.
